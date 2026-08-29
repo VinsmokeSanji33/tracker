@@ -1,125 +1,46 @@
-# Four Layers — progress tracker
+# Four Layers
 
-A live tracker for a 20-milestone, 140-task programme across foundations,
-inference infrastructure, post-training and applications.
+A self-directed programme across foundations, inference infrastructure,
+post-training and applications. 20 milestones, 140 tasks.
 
-Static site + Cloudflare Pages Functions + D1. No build step, no framework, no
-npm install — plain HTML, CSS and JavaScript, so it still works in two years
-when you have not touched the tooling.
+This site is the reference copy: every task with why it exists, the intuition it
+builds, the exercise, verified resources, the number it ends with, and the
+question you have to answer before moving on.
 
----
+Static — no build step, no framework, no database. Plain HTML, CSS and
+JavaScript, so it still works in two years when the tooling has moved on.
 
-## Deploy — about 10 minutes, all free tier
+## Publish on GitHub Pages
 
-### 1. Push to GitHub
+Push the repo, then in **Settings → Pages**:
 
-```bash
-cd tracker
-git init && git add -A
-git commit -m "Tracker"
-git branch -M main
-git remote add origin git@github.com:YOUR_USERNAME/tracker.git
-git push -u origin main
-```
+- Source: **Deploy from a branch**
+- Branch: **main**, folder: **/ (root)**
 
-### 2. Create the database
+Save. The site appears at `https://<username>.github.io/<repo>/` within a minute
+or two.
 
-```bash
-npm i -g wrangler          # if you don't have it
-wrangler login
-wrangler d1 create tracker
-wrangler d1 execute tracker --remote --file=schema.sql
-```
-
-### 3. Create the Pages project
-
-Cloudflare dashboard → **Workers & Pages → Create → Pages → Connect to Git**,
-pick the repo, then:
-
-- Framework preset: **None**
-- Build command: *leave empty*
-- Build output directory: `/`
-
-Deploy.
-
-### 4. Bind the database and set your key
-
-Pages project → **Settings**:
-
-- **Bindings → Add → D1 database.** Variable name `DB` (exactly this),
-  database `tracker`.
-- **Environment variables → Add.** Name `EDIT_KEY`, value a long random string,
-  marked encrypted. Generate one with `openssl rand -hex 24`.
-
-Then **Deployments → Retry deployment** so the bindings take effect.
-
-### 5. Use it
-
-Open the site and paste your `EDIT_KEY` into the box at the top right. It is
-kept in browser localStorage, so this is once per device. The indicator reads
-*read only* until you do, then *editing on*.
-
----
-
-## How it is wired
+## Structure
 
 ```
-index.html        Dashboard — the task map, current milestone, next up
-course.html       All 140 tasks, filterable and editable
-milestones.html   The 20 gates: entry, exit conditions, failure modes
-ledger.html       Tier counts, the untouched list, JSON export
-blogs.html        The 20 unlocking posts plus anything else
-learning.html     Anything outside the course
-workouts.html     Training log
+index.html        The task map, the first milestone, the first three tasks
+course.html       All 140 tasks, filterable and searchable
+milestones.html   The 20 gates: entry, exit conditions, failure modes, unlocks
+ledger.html       Tier distribution and the untouched list
 
-assets/style.css  The whole design system
-assets/app.js     Data loading, the edit key, shared rendering
-data/course.json  140 tasks + 20 milestones. Static; never written to.
-functions/api/    One Pages Function serving the whole API
-schema.sql        D1 tables
+assets/style.css  The design system
+assets/app.js     Data loading and rendering
+data/course.json  The 140 tasks and 20 milestones
 ```
 
-**Course content and progress are separate on purpose.** You never edit the 140
-tasks, only their status — so regenerating `course.json` from the workbook never
-touches your history.
+To change the content, regenerate `data/course.json` and push. Nothing else
+needs touching.
 
-### API
+## Tracking progress
 
-| Method | Path | Auth | Does |
-|---|---|---|---|
-| GET | `/api/state` | public | Everything in one call |
-| GET | `/api/export` | public | Full JSON download |
-| POST | `/api/task` | key | Upsert task status, tier, result |
-| POST | `/api/gate` | key | Record a gate pass |
-| POST | `/api/blogs` · `learning` · `workouts` · `notes` | key | Insert |
-| PUT / DELETE | `/api/<table>/<id>` | key | Update / remove |
+Progress is tracked separately, not here. This site is the plan; the record of
+what you have actually closed lives with the tracker skill.
 
-Reads are public so the site doubles as a portfolio. Writes need the header.
-
----
-
-## The free tier, and the escape hatch
-
-D1's free plan gives 5 GB storage, 5 million row reads and 100,000 row writes
-per day. This tracker uses a few hundred reads and a handful of writes a day —
-roughly 0.01% of it.
-
-Free tiers still evaporate: PlanetScale removed its free tier in 2024, Firebase
-cut storage from its free plan in 2026. So the rule is **the database is a
-cache, the repo is the truth.** Hit *Download tracker JSON* on the Ledger page
-periodically and commit the file. If Cloudflare changes terms, you move in an
-afternoon instead of losing three years of history.
-
----
-
-## Two rules the interface enforces
-
-**A task cannot be marked done without a number.** Every task in this programme
-ends in a number or a decision document. Save refuses otherwise.
-
-**A gate cannot be passed with open tasks, or without a post URL.** If you
-cannot write the unlocking post, the milestone is not finished — whatever the
-task statuses say.
-
-Both are deliberate friction. They are the only thing keeping the tier ledger
-honest, and the honesty is the whole credential.
+The tier system is the point: **BUILT**, **LAB-DEMONSTRATED**, **PROBED**,
+**STUDIED**. Claim nothing above the tier a task was actually built at. The
+honesty is the credential.

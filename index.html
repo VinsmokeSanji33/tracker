@@ -8,28 +8,27 @@
 <script src="assets/app.js"></script>
 </head><body><div class="shell"><nav class="rail"></nav><main class="main">
 <div class="topline">
-  <div><h1>Where the work stands</h1>
-  <div class="sub">Four layers, twenty milestones, one hundred and forty tasks.</div></div>
-  <div class="keybox"></div>
+  <div><h1>Four layers, twenty milestones</h1>
+  <div class="sub">A self-directed programme across foundations, inference infrastructure, post-training and applications.</div></div>
+  
 </div>
 
 <section class="instrument">
   <div class="eyebrow">Task map</div>
-  <h2>Every task, by layer</h2>
-  <p class="lede">One cell per task, coloured by the tier it was actually closed at. Hollow means not started.</p>
+  <h2>The shape of the work</h2>
+  <p class="lede">One cell per task, coloured by the tier it is designed to reach. Click any cell to read it.</p>
   <div class="map" data-map></div>
   <div class="legend">
     <span><i style="background:var(--t-built)"></i>Built</span>
     <span><i style="background:var(--t-lab)"></i>Lab-demonstrated</span>
     <span><i style="background:var(--t-probed)"></i>Probed</span>
     <span><i style="background:var(--t-studied)"></i>Studied</span>
-    <span><i style="border:1px solid #34485A"></i>Not started</span>
   </div>
 </section>
 
 <div class="grid2">
   <section class="panel">
-    <div class="eyebrow">Current milestone</div>
+    <div class="eyebrow">Where it starts</div>
     <div id="current"></div>
   </section>
   <section class="panel">
@@ -40,9 +39,9 @@
 </div>
 
 <section class="panel">
-  <div class="eyebrow">Next up</div>
-  <h2>What to work on</h2>
-  <p class="lede">The next open tasks in the current milestone, in dependency order.</p>
+  <div class="eyebrow">The first three</div>
+  <h2>Where it begins</h2>
+  <p class="lede">F0 has no route around it. Everything else depends on the substrate it builds.</p>
   <div id="next"></div>
 </section>
 
@@ -53,28 +52,22 @@ boot().then(function () {
 
   var m = currentMilestone();
   var mt = State.tasks.filter(function (t) { return t.milestone === m.id; });
-  var md = mt.filter(function (t) { return isDone(t.id); }).length;
   document.getElementById("current").innerHTML =
-    "<h2>" + esc(m.id) + " — " + esc(m.name) + "</h2>" +
-    '<p class="lede">' + md + " of " + mt.length + " tasks closed</p>" +
+    "<h2>" + esc(m.id) + " - " + esc(m.name) + "</h2>" +
+    '<p class="lede">' + mt.length + " tasks</p>" +
+    '<div class="field"><span class="k">Entry state</span><div class="v">' + esc(m.entry) + "</div></div>" +
     '<div class="field"><span class="k">Exit conditions</span><div class="v">' + esc(m.exit) + "</div></div>" +
     '<div class="field"><span class="k">Most likely way to fail this</span><div class="v" style="color:#A8483F">' + esc(m.fail) + "</div></div>" +
     '<div class="field"><span class="k">Unlocking post</span><div class="v">' + esc(m.post) + "</div></div>";
 
-  var done = State.tasks.filter(function (t) { return isDone(t.id); }).length;
-  var gates = Object.keys(State.gates).length;
-  var posts = (State.server.blogs || []).filter(function (b) { return b.status === "published"; }).length;
+  var gpu = State.milestones.reduce(function (a, x) { return a + (x.gpu || 0); }, 0);
   document.getElementById("readout").innerHTML =
-    '<div><span class="n">' + done + "</span><span class=\"l\">tasks closed</span></div>" +
-    '<div><span class="n">' + gates + "/20</span><span class=\"l\">gates passed</span></div>" +
-    '<div><span class="n">' + posts + "</span><span class=\"l\">posts published</span></div>";
+    '<div><span class="n">' + State.tasks.length + '</span><span class="l">tasks</span></div>' +
+    '<div><span class="n">' + State.milestones.length + '</span><span class="l">milestones</span></div>' +
+    '<div><span class="n">' + gpu + '</span><span class="l">rented GPU-hours</span></div>';
 
-  var nx = nextTasks(3);
-  var host = document.getElementById("next");
-  host.innerHTML = nx.length
-    ? nx.map(function (t, i) { return taskCard(t, i === 0); }).join("")
-    : '<p class="empty">Nothing open in this milestone. Check the gate on the Milestones page.</p>';
-  wireTaskSaves(host);
+  document.getElementById("next").innerHTML =
+    firstTasks(3).map(function (t, i) { return taskCard(t, i === 0); }).join("");
 });
 </script>
 </main></div>

@@ -9,12 +9,12 @@
 </head><body><div class="shell"><nav class="rail"></nav><main class="main">
 <div class="topline">
   <div><h1>Ledger</h1><div class="sub">Demote anything you cannot evidence. That is what makes the rest trustworthy.</div></div>
-  <div class="keybox"></div>
+  
 </div>
 <section class="panel">
-  <div class="eyebrow">Claimed</div>
-  <h2>Tiers actually closed</h2>
-  <p class="lede">Counts reflect the tier you recorded, not the tier the plan assigned.</p>
+  <div class="eyebrow">Tiers</div>
+  <h2>How the plan is distributed</h2>
+  <p class="lede">What each of the 140 tasks is designed to produce. Claim nothing above the tier it was built at.</p>
   <div class="tierbar" data-tierbar style="margin:14px 0 18px"></div>
   <div class="readout" id="tiers"></div>
 </section>
@@ -26,12 +26,7 @@
     <div class="v" style="font-style:italic;color:var(--muted)">“I have run this end to end at 1–4B on a real system with a verifier I designed — I can walk you through the credit-assignment ablation and the two reward hacks I found. What I have not done is multi-node at 70B. I know the parallelism arithmetic and the failure taxonomy from the literature, not from having been on the pager.”</div>
   </div>
 </section>
-<section class="panel">
-  <div class="eyebrow">Backup</div>
-  <h2>Export</h2>
-  <p class="lede">The database is a cache. The repo is the truth. Download everything as JSON and commit it.</p>
-  <a class="btn" href="/api/export">Download tracker JSON</a>
-</section>
+
 <script>
 var CEILINGS = [
   ["Frontier-scale pretraining", "A scaling law fitted on a consumer card is a different claim. Make it precisely."],
@@ -48,8 +43,7 @@ boot().then(function () {
   document.getElementById("tiers").innerHTML = TIERS.map(function (t) {
     return '<div><span class="n" style="color:var(' + TIER_VAR[t] + ')">' + c[t] +
       '</span><span class="l">' + t.toLowerCase() + "</span></div>";
-  }).join("") + '<div><span class="n">' + State.tasks.filter(function (t) { return !isDone(t.id); }).length +
-    '</span><span class="l">not yet closed</span></div>';
+  }).join("");
   document.getElementById("untouched").innerHTML = CEILINGS.map(function (c) {
     return '<div class="row"><div class="grow"><b>' + esc(c[0]) + '</b><div class="meta">' + esc(c[1]) + "</div></div></div>";
   }).join("");
