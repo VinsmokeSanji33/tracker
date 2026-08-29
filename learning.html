@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning — Four Layers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js"></script>
+</head><body><div class="shell"><nav class="rail"></nav><main class="main">
+<div class="topline">
+  <div><h1>Learning</h1><div class="sub">Anything outside the course. DSA lives on LeetCode; this is for everything else.</div></div>
+  <div class="keybox"></div>
+</div>
+<section class="panel">
+  <div class="eyebrow">Add</div>
+  <div class="addform">
+    <input type="text" id="lTitle" class="wide" placeholder="What are you learning?">
+    <input type="text" id="lCategory" placeholder="Category">
+    <input type="text" id="lUrl" placeholder="URL (optional)">
+    <select id="lStatus"><option>queued</option><option>doing</option><option>done</option></select>
+    <input type="text" id="lNote" class="wide" placeholder="Why it matters, or what it left you with">
+  </div>
+  <button class="primary" id="lAdd">Add</button>
+</section>
+<section class="panel"><div id="list"></div></section>
+<script>
+function drawLearning() {
+  var rows = State.server.learning || [];
+  document.getElementById("list").innerHTML = rows.length ? rows.map(function (r) {
+    return '<div class="row"><div class="grow"><b>' +
+      (r.url ? '<a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.title) + "</a>" : esc(r.title)) +
+      '</b><div class="meta">' + esc(r.status) + (r.category ? " · " + esc(r.category) : "") +
+      (r.note ? " · " + esc(r.note) : "") + '</div></div><span class="date">' + fmtDate(r.created_at) +
+      '</span><button class="danger" data-del="' + r.id + '">Remove</button></div>';
+  }).join("") : '<p class="empty">Nothing here yet. Add the first thing you are reading outside the course.</p>';
+  document.querySelectorAll("[data-del]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      removeRow("learning", b.dataset.del, function () {
+        State.server.learning = State.server.learning.filter(function (x) { return String(x.id) !== b.dataset.del; });
+        drawLearning();
+      });
+    });
+  });
+}
+boot().then(function () {
+  drawLearning();
+  document.getElementById("lAdd").addEventListener("click", function () {
+    var t = document.getElementById("lTitle").value.trim();
+    if (!t) { toast("A title is required."); return; }
+    var payload = { title: t, category: document.getElementById("lCategory").value.trim(),
+      url: document.getElementById("lUrl").value.trim(), status: document.getElementById("lStatus").value,
+      note: document.getElementById("lNote").value.trim() };
+    addRow("learning", payload, function (id) {
+      State.server.learning.unshift(Object.assign({ id: id, created_at: new Date().toISOString() }, payload));
+      ["lTitle", "lCategory", "lUrl", "lNote"].forEach(function (i) { document.getElementById(i).value = ""; });
+      drawLearning();
+    });
+  });
+});
+</script>
+</main></div>

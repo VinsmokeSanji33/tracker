@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Milestones — Four Layers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js"></script>
+</head><body><div class="shell"><nav class="rail"></nav><main class="main">
+<div class="topline">
+  <div><h1>Milestones</h1><div class="sub">A gate is passed when every exit condition holds and the post is written. Not before.</div></div>
+  <div class="keybox"></div>
+</div>
+<section class="panel"><div id="gates"></div></section>
+<script>
+boot().then(function () {
+  document.getElementById("gates").innerHTML = State.milestones.map(function (m) {
+    var ts = State.tasks.filter(function (t) { return t.milestone === m.id; });
+    var done = ts.filter(function (t) { return isDone(t.id); }).length;
+    var g = State.gates[m.id];
+    return '<div class="gate' + (g ? " passed" : "") + '">' +
+      '<div class="mid">' + esc(m.id) + "</div><div class=\"grow\">" +
+      "<h3>" + esc(m.name) + "</h3>" +
+      '<div class="meta">' + done + " of " + ts.length + " tasks closed" +
+        (m.gpu ? " · " + m.gpu + " rented GPU-hours" : "") +
+        (g ? " · gate passed " + fmtDate(g.passed_at) : "") + "</div>" +
+      '<div class="field"><span class="k">Entry state</span><div class="v">' + esc(m.entry) + "</div></div>" +
+      '<div class="field"><span class="k">Exit conditions</span><div class="v">' + esc(m.exit) + "</div></div>" +
+      '<div class="field"><span class="k">Most likely way to fail this</span><div class="v" style="color:#A8483F">' + esc(m.fail) + "</div></div>" +
+      '<div class="field"><span class="k">Unlocks — you can now</span><div class="v">' + esc(m.unlock) + "</div></div>" +
+      '<div class="field intuition"><span class="k">An interview question this unlocks</span><div class="v">' + esc(m.question) + "</div></div>" +
+      '<div class="field"><span class="k">Structurally enables</span><div class="v">' + esc(m.enables) + "</div></div>" +
+      '<div class="field"><span class="k">Unlocking post</span><div class="v">' + esc(m.post) + "</div></div>" +
+      '<div class="saverow"><input type="text" class="search g-url" placeholder="post URL" value="' + esc(g && g.post_url || "") + '">' +
+      '<button class="primary g-pass" data-gate="' + esc(m.id) + '">' + (g ? "Update gate" : "Pass gate") + "</button></div>" +
+      "</div></div>";
+  }).join("");
+
+  document.querySelectorAll(".g-pass").forEach(function (btn) {
+    btn.addEventListener("click", async function () {
+      var id = btn.dataset.gate;
+      var url = btn.closest(".saverow").querySelector(".g-url").value.trim();
+      var m = State.milestones.filter(function (x) { return x.id === id; })[0];
+      var ts = State.tasks.filter(function (t) { return t.milestone === id; });
+      var openTasks = ts.filter(function (t) { return ["done", "skipped"].indexOf(statusOf(t.id)) === -1; });
+      if (openTasks.length) {
+        toast(openTasks.length + " task(s) still open in " + id + ". Close or skip them first.");
+        return;
+      }
+      if (!url) { toast("The unlocking post is part of the gate. Add its URL."); return; }
+      btn.disabled = true;
+      try {
+        await api("gate", "POST", { id: id, post_url: url });
+        State.gates[id] = { id: id, passed_at: new Date().toISOString(), post_url: url };
+        toast(id + " passed — " + m.unlock);
+        btn.textContent = "Update gate";
+        btn.closest(".gate").classList.add("passed");
+      } catch (e) { toast(e.message); }
+      finally { btn.disabled = false; }
+    });
+  });
+});
+</script>
+</main></div>

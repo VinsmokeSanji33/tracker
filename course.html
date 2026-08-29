@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Course — Four Layers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js"></script>
+</head><body><div class="shell"><nav class="rail"></nav><main class="main">
+<div class="topline">
+  <div><h1>Course</h1><div class="sub">All 140 tasks. Skip any whose reason does not convince you.</div></div>
+  <div class="keybox"></div>
+</div>
+<section class="panel">
+  <div class="filters">
+    <input type="text" class="search" id="q" placeholder="Search tasks, resources, ideas…">
+    <select id="fLayer"><option value="">All layers</option></select>
+    <select id="fMilestone"><option value="">All milestones</option></select>
+    <select id="fStatus"><option value="">Any status</option></select>
+    <select id="fTier"><option value="">Any tier</option></select>
+    <span class="meta" id="count"></span>
+  </div>
+  <div id="list"></div>
+</section>
+<script>
+boot().then(function () {
+  var q = document.getElementById("q"), fL = document.getElementById("fLayer"),
+      fM = document.getElementById("fMilestone"), fS = document.getElementById("fStatus"),
+      fT = document.getElementById("fTier"), list = document.getElementById("list"),
+      count = document.getElementById("count");
+
+  LAYERS.forEach(function (L) { fL.insertAdjacentHTML("beforeend", '<option value="' + L.k + '">' + L.name + "</option>"); });
+  State.milestones.forEach(function (m) { fM.insertAdjacentHTML("beforeend", '<option value="' + m.id + '">' + m.id + " — " + esc(m.name) + "</option>"); });
+  STATUSES.forEach(function (s) { fS.insertAdjacentHTML("beforeend", "<option>" + s + "</option>"); });
+  TIERS.forEach(function (t) { fT.insertAdjacentHTML("beforeend", "<option>" + t + "</option>"); });
+
+  function draw() {
+    var term = q.value.toLowerCase();
+    var rows = State.tasks.filter(function (t) {
+      if (fL.value && t.layer !== fL.value) return false;
+      if (fM.value && t.milestone !== fM.value) return false;
+      if (fS.value && statusOf(t.id) !== fS.value) return false;
+      if (fT.value && tierOf(t) !== fT.value) return false;
+      if (!term) return true;
+      return (t.id + " " + t.title + " " + t.why + " " + t.exercise + " " + t.intuition + " " +
+              t.resources.map(function (r) { return r.name; }).join(" ")).toLowerCase().indexOf(term) !== -1;
+    });
+    count.textContent = rows.length + " of " + State.tasks.length;
+    list.innerHTML = rows.length ? rows.map(function (t) { return taskCard(t, false); }).join("")
+      : '<p class="empty">No tasks match those filters. Try clearing the search.</p>';
+    wireTaskSaves(list);
+    if (location.hash) {
+      var el = document.getElementById(location.hash.slice(1));
+      if (el) { el.open = true; el.scrollIntoView({ block: "center" }); }
+    }
+  }
+  [q, fL, fM, fS, fT].forEach(function (el) { el.addEventListener("input", draw); });
+  draw();
+});
+</script>
+</main></div>

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Writing — Four Layers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js"></script>
+</head><body><div class="shell"><nav class="rail"></nav><main class="main">
+<div class="topline">
+  <div><h1>Writing</h1><div class="sub">Twenty unlocking posts, plus anything else. The post is the completion marker, not the commit.</div></div>
+  <div class="keybox"></div>
+</div>
+<section class="panel">
+  <div class="eyebrow">Add</div>
+  <div class="addform">
+    <input type="text" id="bTitle" class="wide" placeholder="Title">
+    <input type="text" id="bUrl" placeholder="URL (optional)">
+    <select id="bMilestone"><option value="">Not tied to a gate</option></select>
+    <select id="bStatus"><option>idea</option><option>drafting</option><option>published</option></select>
+    <input type="text" id="bSummary" class="wide" placeholder="One line on what it argues">
+  </div>
+  <button class="primary" id="bAdd">Add post</button>
+</section>
+<section class="panel">
+  <div class="eyebrow">Planned</div>
+  <h2>The twenty unlocking posts</h2>
+  <p class="lede">One per milestone. If you cannot write it, the milestone is not finished.</p>
+  <div id="planned"></div>
+</section>
+<section class="panel">
+  <div class="eyebrow">Logged</div>
+  <h2>Your posts</h2>
+  <div id="list"></div>
+</section>
+<script>
+function drawBlogs() {
+  var rows = State.server.blogs || [];
+  document.getElementById("list").innerHTML = rows.length ? rows.map(function (b) {
+    return '<div class="row"><div class="grow"><b>' +
+      (b.url ? '<a href="' + esc(b.url) + '" target="_blank" rel="noopener">' + esc(b.title) + "</a>" : esc(b.title)) +
+      '</b><div class="meta">' + esc(b.status) + (b.milestone ? " · " + esc(b.milestone) : "") +
+      (b.summary ? " · " + esc(b.summary) : "") + '</div></div><span class="date">' +
+      fmtDate(b.published_at || b.created_at) + '</span>' +
+      '<button class="danger" data-del="' + b.id + '">Remove</button></div>';
+  }).join("") : '<p class="empty">Nothing logged yet. The first one is F0 — what I got wrong about GPUs before I measured anything.</p>';
+  document.querySelectorAll("[data-del]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      removeRow("blogs", b.dataset.del, function () {
+        State.server.blogs = State.server.blogs.filter(function (x) { return String(x.id) !== b.dataset.del; });
+        drawBlogs();
+      });
+    });
+  });
+}
+boot().then(function () {
+  var sel = document.getElementById("bMilestone");
+  State.milestones.forEach(function (m) { sel.insertAdjacentHTML("beforeend", '<option value="' + m.id + '">' + m.id + "</option>"); });
+  document.getElementById("planned").innerHTML = State.milestones.map(function (m) {
+    var has = (State.server.blogs || []).some(function (b) { return b.milestone === m.id && b.status === "published"; });
+    return '<div class="row"><span class="mono" style="min-width:34px;color:' + (has ? "var(--t-built)" : "var(--faint)") + '">' +
+      esc(m.id) + '</span><div class="grow">' + esc(m.post) + "</div>" +
+      '<span class="date">' + (has ? "published" : "") + "</span></div>";
+  }).join("");
+  drawBlogs();
+  document.getElementById("bAdd").addEventListener("click", function () {
+    var t = document.getElementById("bTitle").value.trim();
+    if (!t) { toast("A title is required."); return; }
+    var status = document.getElementById("bStatus").value;
+    addRow("blogs", {
+      title: t, url: document.getElementById("bUrl").value.trim(),
+      milestone: document.getElementById("bMilestone").value,
+      status: status, summary: document.getElementById("bSummary").value.trim(),
+      published_at: status === "published" ? new Date().toISOString() : null
+    }, function (id) {
+      State.server.blogs.unshift({ id: id, title: t, url: document.getElementById("bUrl").value.trim(),
+        milestone: document.getElementById("bMilestone").value, status: status,
+        summary: document.getElementById("bSummary").value.trim(), created_at: new Date().toISOString() });
+      ["bTitle", "bUrl", "bSummary"].forEach(function (i) { document.getElementById(i).value = ""; });
+      drawBlogs();
+    });
+  });
+});
+</script>
+</main></div>

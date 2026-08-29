@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ledger — Four Layers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js"></script>
+</head><body><div class="shell"><nav class="rail"></nav><main class="main">
+<div class="topline">
+  <div><h1>Ledger</h1><div class="sub">Demote anything you cannot evidence. That is what makes the rest trustworthy.</div></div>
+  <div class="keybox"></div>
+</div>
+<section class="panel">
+  <div class="eyebrow">Claimed</div>
+  <h2>Tiers actually closed</h2>
+  <p class="lede">Counts reflect the tier you recorded, not the tier the plan assigned.</p>
+  <div class="tierbar" data-tierbar style="margin:14px 0 18px"></div>
+  <div class="readout" id="tiers"></div>
+</section>
+<section class="panel">
+  <div class="eyebrow">Ceilings</div>
+  <h2>Untouched — name these before anyone asks</h2>
+  <div id="untouched"></div>
+  <div class="field" style="margin-top:18px"><span class="k">The sentence to rehearse</span>
+    <div class="v" style="font-style:italic;color:var(--muted)">“I have run this end to end at 1–4B on a real system with a verifier I designed — I can walk you through the credit-assignment ablation and the two reward hacks I found. What I have not done is multi-node at 70B. I know the parallelism arithmetic and the failure taxonomy from the literature, not from having been on the pager.”</div>
+  </div>
+</section>
+<section class="panel">
+  <div class="eyebrow">Backup</div>
+  <h2>Export</h2>
+  <p class="lede">The database is a cache. The repo is the truth. Download everything as JSON and commit it.</p>
+  <a class="btn" href="/api/export">Download tracker JSON</a>
+</section>
+<script>
+var CEILINGS = [
+  ["Frontier-scale pretraining", "A scaling law fitted on a consumer card is a different claim. Make it precisely."],
+  ["Multi-node distributed training", "You have the parallelism arithmetic and decision table, not the failure modes at 3am."],
+  ["Production MoE serving", "You trained a tiny MoE and watched a router collapse. Say that instead."],
+  ["CUTLASS-level kernel authorship", "You read one GEMM and wrote Triton kernels."],
+  ["Real on-call pressure", "A system 15–40 people used, with a handful of self-inflicted incidents, is not a pager rotation."],
+  ["Organisational constraint", "Every hard problem here is technical. The hardest problems on a team are other people."],
+  ["Large-scale RLHF", "Small-scale multi-turn RL is lab-demonstrated. Never more."]
+];
+boot().then(function () {
+  document.querySelectorAll("[data-tierbar]").forEach(renderTierBar);
+  var c = tierCounts();
+  document.getElementById("tiers").innerHTML = TIERS.map(function (t) {
+    return '<div><span class="n" style="color:var(' + TIER_VAR[t] + ')">' + c[t] +
+      '</span><span class="l">' + t.toLowerCase() + "</span></div>";
+  }).join("") + '<div><span class="n">' + State.tasks.filter(function (t) { return !isDone(t.id); }).length +
+    '</span><span class="l">not yet closed</span></div>';
+  document.getElementById("untouched").innerHTML = CEILINGS.map(function (c) {
+    return '<div class="row"><div class="grow"><b>' + esc(c[0]) + '</b><div class="meta">' + esc(c[1]) + "</div></div></div>";
+  }).join("");
+});
+</script>
+</main></div>
