@@ -343,3 +343,33 @@ button:disabled { opacity: .45; cursor: not-allowed; }
   .cells { grid-template-columns: repeat(10, 1fr); }
   h1 { font-size: 23px; }
 }
+
+/* ── roles ──────────────────────────────────────────────── */
+
+.role h2 { margin-bottom: 4px; }
+
+.skill {
+  display: flex; align-items: baseline; gap: 11px;
+  padding: 10px 0; border-bottom: 1px solid var(--rule);
+}
+.skill:last-child { border-bottom: 0; }
+.skill .dot { font-size: 12px; line-height: 1.4; min-width: 13px; }
+.skill.c-full .dot { color: var(--t-built); }
+.skill.c-partial .dot { color: var(--t-probed); }
+.skill.c-gap .dot { color: #A8483F; }
+.skill .grow { flex: 1; min-width: 0; }
+.skill b { font-weight: 500; }
+.skill.c-gap b { color: #8E4B41; }
+
+.mlink {
+  font-family: "IBM Plex Mono", monospace; font-size: 11px;
+  padding: 3px 8px; border-radius: 2px; white-space: nowrap;
+  background: #E4EFE7; color: #2E7D5B; border: 1px solid #CBE0D2;
+}
+.skill.c-partial .mlink { background: #FAF0DC; color: #8A6318; border-color: #EADCBE; }
+a.mlink:hover { text-decoration: none; background: var(--t-built); color: #fff; border-color: var(--t-built); }
+.skill.c-partial a.mlink:hover { background: var(--t-probed); color: #fff; border-color: var(--t-probed); }
+.mlink.none { background: transparent; border-color: transparent; color: var(--faint); }
+
+.gate.flash { animation: flash 1.4s ease; }
+@keyframes flash { from { background: #FAF0DC; } to { background: transparent; } }

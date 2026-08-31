@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Roles — Four Layers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js"></script>
+</head><body><div class="shell"><nav class="rail"></nav><main class="main">
+
+<div class="topline">
+  <div><h1>Roles</h1>
+  <div class="sub">The five roles this programme aims at, with the full requirement sheet for each. Green links back to the milestone that builds it. Red is a gap you would have to close elsewhere.</div></div>
+</div>
+
+<section class="instrument">
+  <div class="eyebrow">Coverage</div>
+  <h2>What the course closes, and what it does not</h2>
+  <p class="lede">Judged against what the 140 tasks actually produce, not what they touch.</p>
+  <div class="readout" id="summary" style="margin-top:16px"></div>
+  <div class="legend" style="margin-top:18px">
+    <span><i style="background:var(--t-built)"></i>Covered — the course builds it to a defensible standard</span>
+    <span><i style="background:var(--t-probed)"></i>Partial — introduced, but a hiring manager would find the floor</span>
+    <span><i style="background:#A8483F"></i>Gap — get it elsewhere</span>
+  </div>
+</section>
+
+<div id="roles"></div>
+
+<section class="panel">
+  <div class="eyebrow">One caveat</div>
+  <p class="lede" style="margin:0">Qualification is not conversion. These five are separate talent pools with separate loops, and a CV claiming all five reads as claiming none. Pick one primary identity and name two adjacent — then swap the top three bullets per application. Compensation figures are US market; Indian bands run materially lower outside labs hiring globally, though the scarcity ranking holds.</p>
+</section>
+
+<script>
+var ICON = { full: "\u25CF", partial: "\u25D1", gap: "\u25CB" };
+var LABEL = { full: "covered", partial: "partial", gap: "gap" };
+
+boot().then(function () {
+  return fetch("data/roles.json").then(function (r) { return r.json(); });
+}).then(function (data) {
+  var all = [];
+  data.roles.forEach(function (r) { r.skills.forEach(function (s) { all.push(s.c); }); });
+  var n = function (k) { return all.filter(function (x) { return x === k; }).length; };
+  document.getElementById("summary").innerHTML =
+    '<div><span class="n" style="color:var(--t-built)">' + n("full") + '</span><span class="l">covered</span></div>' +
+    '<div><span class="n" style="color:var(--t-probed)">' + n("partial") + '</span><span class="l">partial</span></div>' +
+    '<div><span class="n" style="color:#E88B7D">' + n("gap") + '</span><span class="l">gaps</span></div>' +
+    '<div><span class="n">' + Math.round((n("full") / all.length) * 100) + '%</span><span class="l">fully covered</span></div>';
+
+  document.getElementById("roles").innerHTML = data.roles.map(function (r) {
+    var f = r.skills.filter(function (s) { return s.c === "full"; }).length;
+    var p = r.skills.filter(function (s) { return s.c === "partial"; }).length;
+    var g = r.skills.filter(function (s) { return s.c === "gap"; }).length;
+    var rows = r.skills.map(function (s) {
+      var link = s.m
+        ? '<a class="mlink" href="milestones.html#' + esc(s.m) + '">' + esc(s.m) + ' &rarr;</a>'
+        : '<span class="mlink none">&mdash;</span>';
+      return '<div class="skill c-' + s.c + '">' +
+        '<span class="dot" aria-label="' + LABEL[s.c] + '">' + ICON[s.c] + '</span>' +
+        '<div class="grow"><b>' + esc(s.s) + '</b><div class="meta">' + esc(s.n) + "</div></div>" +
+        link + "</div>";
+    }).join("");
+    return '<section class="panel role">' +
+      '<div class="eyebrow">Rank ' + r.rank + "</div>" +
+      "<h2>" + esc(r.title) + "</h2>" +
+      '<p class="lede">' + esc(r.why) + "</p>" +
+      '<div class="field"><span class="k">Market</span><div class="v">' + esc(r.market) + "</div></div>" +
+      '<div class="tierbar" style="margin:16px 0 6px">' +
+        '<i style="width:' + (f / r.skills.length * 100) + '%;background:var(--t-built)"></i>' +
+        '<i style="width:' + (p / r.skills.length * 100) + '%;background:var(--t-probed)"></i>' +
+        '<i style="width:' + (g / r.skills.length * 100) + '%;background:#A8483F"></i>' +
+      "</div>" +
+      '<div class="meta" style="margin-bottom:14px">' + f + " covered &middot; " + p + " partial &middot; " + g + " gaps</div>" +
+      rows + "</section>";
+  }).join("");
+});
+</script>
+</main></div>

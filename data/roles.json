@@ -1,0 +1,121 @@
+{
+"note": "Coverage is judged against what the 140 tasks actually produce, not against what they touch. 'full' means the course builds it to a defensible standard. 'partial' means it is introduced but a hiring manager would find the floor. 'gap' means the course does not cover it and you would have to get it elsewhere.",
+"roles": [
+{
+  "rank": 1,
+  "title": "RL Environment / Verifier Engineer",
+  "why": "Went from a title that barely existed in 2024 to the scarcest and best-paid hire in applied AI by 2026. The compute is bought; the binding constraint is people who can build the worlds a model trains in. Sourcing happens on published environments and GitHub rather than on the title, which is why M3.3 exists.",
+  "market": "Highest scarcity on this list. Small but growing fast. No established credential, which cuts in your favour.",
+  "skills": [
+    {"s": "Environment specification: task distribution, state model, reset semantics, versioning", "c": "full", "m": "M3", "n": "M3.2 requires a spec a stranger can implement from, validated by an actual stranger."},
+    {"s": "Programmatic verifiers that check system state, not text similarity", "c": "full", "m": "P1", "n": "P1.7. The hard constraint the whole plan is built around."},
+    {"s": "Reward function design and anti-hacking measures", "c": "full", "m": "M3", "n": "M3.8 requires two hacks found in your own verifier and closed."},
+    {"s": "Policy gradients from scratch: REINFORCE, baselines, GRPO", "c": "full", "m": "M3", "n": "M3.1 and M3.4, verified against a toy with a known optimum."},
+    {"s": "Multi-turn credit assignment over long trajectories", "c": "full", "m": "M3", "n": "M3.5 and M3.6. The live research question of 2026."},
+    {"s": "Cascading failure handling and gradient masking", "c": "full", "m": "M3", "n": "M3.7 measures what fraction of your gradient is post-failure noise."},
+    {"s": "Fast batched rollout infrastructure", "c": "full", "m": "I1", "n": "Your own engine. Rollout throughput is an inference problem wearing an RL costume."},
+    {"s": "Trainer-to-sampler weight synchronisation", "c": "full", "m": "I1", "n": "I1.8, hot-swap under 5 seconds. A hard dependency of M3."},
+    {"s": "Curriculum and difficulty calibration", "c": "partial", "m": "M0", "n": "M0.1 covers diversity and seeding. Difficulty scheduling specifically is only touched."},
+    {"s": "Synthetic task generation at volume", "c": "full", "m": "M0", "n": "M0.1 scales 10x beyond hand collection with quality filtering."},
+    {"s": "Eval harness with confidence intervals", "c": "full", "m": "M1", "n": "M1.2. Without this you cannot tell an RL gain from noise."},
+    {"s": "Publishing to environment hubs, packaging, baselines", "c": "full", "m": "M3", "n": "M3.3 ports to the verifiers spec and publishes with baselines."},
+    {"s": "Sandboxing and isolation: containers, seccomp, resource limits, untrusted code execution", "c": "gap", "m": "", "n": "Environments run model-generated code. Real sandbox engineering is its own discipline and the course does not teach it."},
+    {"s": "Distributed rollout orchestration across many machines", "c": "gap", "m": "", "n": "Needs a cluster. You will have single-box rollouts and the arithmetic for more."},
+    {"s": "Working with domain SMEs to calibrate rubrics", "c": "gap", "m": "", "n": "Organisational skill. Solo work cannot teach it; Kantiv can."}
+  ]
+},
+{
+  "rank": 2,
+  "title": "Inference / Serving Performance Engineer",
+  "why": "Inference is now roughly two-thirds of all AI compute. A hand count across seventeen public job boards in August 2026 found about 58 open inference-serving roles worldwide, 24 of them at OpenAI and Anthropic alone. The narrowest funnel on this list and the one where the course goes deepest.",
+  "market": "Brutally scarce talent, brutally few openings. Highest skill match, medium conversion odds purely because of volume.",
+  "skills": [
+    {"s": "Paged KV cache and block allocation", "c": "full", "m": "I1", "n": "I1.4, built from scratch with measured fragmentation."},
+    {"s": "Continuous batching and iteration-level scheduling", "c": "full", "m": "I1", "n": "I1.5, including admission control and preemption."},
+    {"s": "Prefix caching on real traffic", "c": "full", "m": "I1", "n": "I1.6. Usually the largest single win on agent workloads."},
+    {"s": "Chunked prefill and tail latency control", "c": "full", "m": "I1", "n": "I1.7, measured against a mixed load."},
+    {"s": "Roofline analysis and arithmetic intensity", "c": "full", "m": "F0", "n": "F0.2. The most transferable tool in the entire programme."},
+    {"s": "Profiling: Nsight Systems and Nsight Compute", "c": "full", "m": "F0", "n": "F0.5, plus every kernel in I3 carries occupancy and bandwidth numbers."},
+    {"s": "Triton kernel authorship", "c": "full", "m": "I3", "n": "I3.2, three kernels with a stated bound each."},
+    {"s": "Quantization: weights, activations, KV cache", "c": "full", "m": "I3", "n": "I3.4 and I3.5, with the accuracy cliff located on a real task rather than on perplexity."},
+    {"s": "torch.compile, graph breaks, CUDA graph capture", "c": "full", "m": "I4", "n": "I4.1 and I4.2. The speedup is in reading the compile logs."},
+    {"s": "Multi-LoRA serving with batched adapters", "c": "full", "m": "I4", "n": "I4.3, including the fairness failure mode."},
+    {"s": "Speculative decoding and acceptance-rate arithmetic", "c": "full", "m": "I2", "n": "I2.4, measured on your own traffic."},
+    {"s": "Prefill/decode disaggregation", "c": "partial", "m": "I2", "n": "I2.1 is a two-process split on one box. Lab-demonstrated, never claim production."},
+    {"s": "Serving hybrid attention and SSM models", "c": "full", "m": "I2", "n": "I2.6. Two memory regimes in one allocator. Very few people can discuss this today."},
+    {"s": "Constrained decoding and structured output", "c": "full", "m": "I1", "n": "I1.12, with the throughput cost measured."},
+    {"s": "Batch and offline inference paths", "c": "full", "m": "I1", "n": "I1.13. Common in practice, almost absent from public writing."},
+    {"s": "CUTLASS-level kernel authorship, raw CUDA at expert depth", "c": "gap", "m": "", "n": "The ceiling. I3.6 has you read one GEMM. Never claim you author at this level."},
+    {"s": "Multi-node serving, RDMA, NCCL, cluster KV coordination", "c": "gap", "m": "", "n": "Needs hardware you do not have. You will have the bandwidth arithmetic."},
+    {"s": "MoE serving: expert parallelism and all-to-all", "c": "gap", "m": "", "n": "Needs multiple GPUs. F2 gives you a trained tiny MoE and the router failure modes, which is a different claim."}
+  ]
+},
+{
+  "rank": 3,
+  "title": "Evals / Measurement Engineer",
+  "why": "Barely existed as a title two years ago. Anthropic pays 500,000 to 850,000 dollars for Research Engineer, Model Evaluations. Universally needed, almost nobody is good at it, and it is the least glamorous item on this list, which is exactly why the compensation is where it is.",
+  "market": "High volume, high scarcity, low glamour. Best odds-adjusted target on the list alongside agentic reliability.",
+  "skills": [
+    {"s": "Error analysis on real production traces", "c": "full", "m": "M1", "n": "M1.1. Consistently the highest-return activity in applied AI and the one self-taught engineers skip."},
+    {"s": "LLM judge design and validation against human labels", "c": "full", "m": "M1", "n": "M1.3 requires a kappa and one documented confidently-wrong case."},
+    {"s": "Statistical rigour: bootstrap CIs, power analysis, paired tests", "c": "full", "m": "F0", "n": "F0.6, deliberately front-loaded because everything downstream inherits it."},
+    {"s": "Trajectory-level metrics: tool selection, recovery, goal drift", "c": "full", "m": "M1", "n": "M1.4. Final-answer grading passes agents that claim work they did not do."},
+    {"s": "Reliability arithmetic and failure compounding", "c": "full", "m": "M1", "n": "M1.5. Deriving it on your own system beats any benchmark score."},
+    {"s": "Contamination detection", "c": "full", "m": "M1", "n": "M1.6. If the base model saw your eval, every later number is fiction."},
+    {"s": "Gold set construction and labelling rubrics", "c": "full", "m": "P1", "n": "P1.6, hand-labelled with test-retest agreement measured."},
+    {"s": "Evals gating changes in CI", "c": "full", "m": "A0", "n": "A0.6, with a deliberately submitted regression to prove the gate works."},
+    {"s": "Adversarial and red-team evaluation", "c": "full", "m": "A1", "n": "A1.5, on the utility-versus-security frontier rather than attack count alone."},
+    {"s": "Data cards and provenance", "c": "full", "m": "M1", "n": "M1.7. The absence section is the one that matters."},
+    {"s": "Inter-annotator agreement and human annotation pipelines", "c": "partial", "m": "P1", "n": "P1.6 has a deeper path for a second labeller. Running an annotation team is not covered."},
+    {"s": "Benchmark design from scratch for a novel capability", "c": "gap", "m": "", "n": "You evaluate one task well. Designing a benchmark others adopt is a different exercise."},
+    {"s": "Safety and alignment evaluation: refusals, jailbreaks, harm taxonomies", "c": "gap", "m": "", "n": "Deliberately excluded. Adjacent, real, and a different career."}
+  ]
+},
+{
+  "rank": 4,
+  "title": "Agentic AI / Agent Reliability Engineer",
+  "why": "Roles like AI Agent Architect run at roughly an 8:1 demand-to-supply ratio against about 3.2:1 for AI engineering overall. Hired to make systems that plan and act reliable enough to be trusted with real permissions. The volume is here and so is the scarcity.",
+  "market": "The best odds-adjusted target. High scarcity meeting enough volume that the funnel does not strangle you.",
+  "skills": [
+    {"s": "Agent architecture: workflow versus agent, state placement, the deterministic boundary", "c": "full", "m": "P1", "n": "P1.2, written as an ADR with reversal conditions."},
+    {"s": "Tool design, schemas, and error surfaces", "c": "full", "m": "P1", "n": "P1.3. Badly shaped tools produce failures that look like model failures."},
+    {"s": "Context engineering and compaction for long sessions", "c": "full", "m": "P2", "n": "P2.3, with a documented case where compaction lost something important."},
+    {"s": "Retrieval evaluated separately from generation", "c": "full", "m": "P2", "n": "P2.1. The most-asked applications question and the most common blind spot."},
+    {"s": "Chunking, reranking, hybrid search", "c": "full", "m": "P2", "n": "P2.2, ablated on your own corpus rather than from folklore."},
+    {"s": "Trajectory-grade instrumentation", "c": "full", "m": "P1", "n": "P1.4. Cannot be retrofitted to traffic that already happened."},
+    {"s": "MCP as a protocol you have implemented", "c": "full", "m": "A0", "n": "A0.1 builds a server a third-party client can drive."},
+    {"s": "Async jobs, streaming, resumability", "c": "full", "m": "A0", "n": "A0.2. Agentic workloads are not request-response."},
+    {"s": "Fallback chains and circuit breakers", "c": "full", "m": "A1", "n": "A1.2, tested by deliberately breaking your own stack."},
+    {"s": "Prompt injection defence measured on a utility frontier", "c": "full", "m": "A1", "n": "P1.10 first pass, A1.5 with 25+ attacks and two defences compared."},
+    {"s": "Semantic caching and model routing", "c": "full", "m": "P2", "n": "P2.4 and P2.5, including false-hit rate as a correctness concern."},
+    {"s": "Observability with OpenTelemetry GenAI conventions", "c": "full", "m": "A0", "n": "A0.3, with per-user cost attribution."},
+    {"s": "Reliability engineering for nondeterministic systems", "c": "full", "m": "M1", "n": "M1.5 plus A1.3 rollback and A1.4 incident root-causing."},
+    {"s": "Multi-agent orchestration at production scale", "c": "partial", "m": "M3", "n": "M3.10 is a gridworld probe. Your Metrum LangGraph background covers more than the course does."},
+    {"s": "Computer-use and browser agents", "c": "gap", "m": "", "n": "A distinct and fast-moving subfield. Not covered."}
+  ]
+},
+{
+  "rank": 5,
+  "title": "AI Infrastructure / Platform Engineer",
+  "why": "Around 220,000 to 350,000 dollars base for senior practitioners, higher at labs. Durable in a way model-layer roles are not, because someone always has to make it fast, affordable and operable. Backend and infrastructure remains the largest hiring category by raw volume.",
+  "market": "Good volume, durable demand, the strongest hedge if model-layer hiring cools.",
+  "skills": [
+    {"s": "Multi-tenancy, quotas, rate limiting, fair queueing", "c": "full", "m": "A0", "n": "A0.4, tested with a deliberately abusive tenant."},
+    {"s": "Cost attribution and decomposition to component level", "c": "full", "m": "A2", "n": "A2.2 splits cost per task five ways from real measurement."},
+    {"s": "Capacity planning and load testing to breaking point", "c": "full", "m": "A1", "n": "A1.6 finds the order in which your system falls over."},
+    {"s": "Deployment discipline: shadow, canary, ramp, rollback", "c": "full", "m": "A1", "n": "A1.1 and A1.3, with a rollback actually exercised."},
+    {"s": "Incident response and root cause analysis", "c": "full", "m": "A1", "n": "A1.4, three postmortems with a new monitor added per incident."},
+    {"s": "PII handling, retention, deletion from derived data", "c": "full", "m": "A0", "n": "A0.5. Deleting rows means nothing if the model memorised them, which M0.5 tests."},
+    {"s": "Serving economics and break-even analysis", "c": "full", "m": "I1", "n": "I1.10, cost per million tokens at measured utilisation."},
+    {"s": "Scaling arithmetic with named breaking points", "c": "full", "m": "A2", "n": "A2.3, three breaking points in order with the cost to fix each."},
+    {"s": "Distributed systems: replication, consistency, idempotency, backpressure", "c": "partial", "m": "A0", "n": "A0.7 gives you the vocabulary and applies it to your own system. It is not depth."},
+    {"s": "CI/CD pipelines", "c": "partial", "m": "A0", "n": "A0.6 covers eval gating. General build and release engineering is not taught."},
+    {"s": "Kubernetes and container orchestration at scale", "c": "gap", "m": "", "n": "Containers yes, orchestration no. This is the single most commonly listed requirement the course does not meet."},
+    {"s": "Infrastructure as code: Terraform, Pulumi", "c": "gap", "m": "", "n": "Not covered at all. Cheap to learn and worth a weekend before applying."},
+    {"s": "Cloud platform depth: AWS or GCP certifications and services", "c": "gap", "m": "", "n": "Not covered. Frequently a hard filter in job descriptions."},
+    {"s": "Monitoring and alerting stacks: Prometheus, Grafana", "c": "partial", "m": "A0", "n": "A0.3 builds observability with OTel. The specific stack is not taught."},
+    {"s": "Training cluster operations: schedulers, job queues, node failure", "c": "gap", "m": "", "n": "Needs a cluster. Named in the untouched list."}
+  ]
+}
+]
+}

@@ -16,7 +16,7 @@
 boot().then(function () {
   document.getElementById("gates").innerHTML = State.milestones.map(function (m) {
     var ts = State.tasks.filter(function (t) { return t.milestone === m.id; });
-    return '<div class="gate"><div class="mid">' + esc(m.id) + '</div><div class="grow">' +
+    return '<div class="gate" id="' + esc(m.id) + '"><div class="mid">' + esc(m.id) + '</div><div class="grow">' +
       "<h3>" + esc(m.name) + "</h3>" +
       '<div class="meta">' + ts.length + " tasks" + (m.gpu ? " / " + m.gpu + " rented GPU-hours" : "") + "</div>" +
       '<div class="field"><span class="k">Entry state</span><div class="v">' + esc(m.entry) + "</div></div>" +
@@ -28,6 +28,10 @@ boot().then(function () {
       '<div class="field"><span class="k">Unlocking post</span><div class="v">' + esc(m.post) + "</div></div>" +
       "</div></div>";
   }).join("");
+  if (location.hash) {
+    var el = document.getElementById(location.hash.slice(1));
+    if (el) { el.scrollIntoView({ block: "start" }); el.classList.add("flash"); }
+  }
 });
 </script>
 </main></div>

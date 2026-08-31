@@ -26,6 +26,7 @@ const NAV = [
   ["course.html", "Course", "01"],
   ["milestones.html", "Milestones", "02"],
   ["ledger.html", "Ledger", "03"],
+  ["roles.html", "Roles", "04"],
 ];
 
 function buildRail() {
